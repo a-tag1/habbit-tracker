@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Check, ChevronDown, Info } from 'lucide-react';
 import type { Task, TaskStatus } from '../../types';
-import { getProgressCounter } from '../../utils/statistics';
+import { getProgressCounter, getTaskProgressRates } from '../../utils/statistics';
 import type { HistoryEntry } from '../../types';
 import { TASK_ICON_MAP } from '../../utils/taskIcons';
 import TaskInfoModal from './TaskInfoModal';
@@ -33,6 +33,7 @@ const STATUS_ICON: Record<TaskStatus, string> = {
 
 export default function TaskItem({ task, status, history, dateStr, onComplete, onSkip, memo, number, onMemoChange, onNumberChange }: Props) {
   const progress = getProgressCounter(task, history, dateStr);
+  const paceRates = getTaskProgressRates(task, history, dateStr);
   const prevStatus = useRef(status);
   const [justCompleted, setJustCompleted] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -77,7 +78,16 @@ export default function TaskItem({ task, status, history, dateStr, onComplete, o
               status === 'completed' ? 'text-emerald-600' : 'text-zinc-500'
             }`}>
               <span>{progress.current}/{progress.target}</span>
-              <span className="text-[10px] opacity-80">{progress.target > 0 ? `${Math.round((progress.current / progress.target) * 100)}%` : '0%'}</span>
+              <span 
+                style={{
+                  color: paceRates.paceRate >= 100
+                    ? 'var(--theme-complete)'
+                    : 'var(--theme-warning)'
+                }}
+                className="text-[10px] opacity-80"
+              >
+                {progress.target > 0 ? `${Math.round((progress.current / progress.target) * 100)}%` : '0%'}
+              </span>
             </span>
           )}
         </button>
